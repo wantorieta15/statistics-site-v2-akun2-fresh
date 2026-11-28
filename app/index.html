@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalaStat 2 — Philippine National Statistics Portal</title>
+<meta name="description" content="TalaStat 2: an independent national statistics portal for the Philippines. Economy, population, labour, regions, prices, ASEAN comparison and calculators, 2019–2024.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tala.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/">
+      <svg class="brand-sun" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8" fill="#f6b73c"/><g stroke="#f6b73c" stroke-width="2.4" stroke-linecap="round"><line x1="20" y1="2" x2="20" y2="8"/><line x1="20" y1="32" x2="20" y2="38"/><line x1="2" y1="20" x2="8" y2="20"/><line x1="32" y1="20" x2="38" y2="20"/><line x1="7" y1="7" x2="11.5" y2="11.5"/><line x1="28.5" y1="28.5" x2="33" y2="33"/><line x1="33" y1="7" x2="28.5" y2="11.5"/><line x1="11.5" y1="28.5" x2="7" y2="33"/></g></svg>
+      <span class="brand-t"><strong>TalaStat&nbsp;2</strong><em>Philippine National Statistics Portal</em></span>
+    </a>
+    <nav class="mainnav" id="mainnav" aria-label="Sections">
+      <a href="#/" data-route="">Dashboard</a>
+      <a href="#/economy" data-route="economy">Economy</a>
+      <a href="#/population" data-route="population">Population</a>
+      <a href="#/labour" data-route="labour">Labour</a>
+      <a href="#/regions" data-route="regions">Regions</a>
+      <a href="#/prices" data-route="prices">Prices</a>
+      <a href="#/compare" data-route="compare">ASEAN Compare</a>
+      <a href="#/calculators" data-route="calculators">Calculators</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="view" aria-live="polite"></main>
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>TalaStat 2</strong> — an independent statistics portal. Figures compiled from the Philippine Statistics
+    Authority (PSA), Bangko Sentral ng Pilipinas (BSP) and World Bank open data, 2019–2024. Regional figures are
+    rounded; totals may differ by rounding. Not affiliated with any government agency.</p>
+    <p class="foot-small">Built as a static offline site — no network requests, no tracking. Data year: 2024 unless noted.
+    Currency: Philippine peso (₱) unless noted.</p>
+  </div>
+</footer>
+<script src="js/tala-data.js"></script>
+<script src="js/tala-format.js"></script>
+<script src="js/tala-charts.js"></script>
+<script src="js/tala-pages-a.js"></script>
+<script src="js/tala-pages-b.js"></script>
+<script src="js/tala-router.js"></script>
+<script src="js/tala-app.js"></script>
+</body>
+</html>
