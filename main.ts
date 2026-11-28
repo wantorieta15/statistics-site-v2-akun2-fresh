@@ -1,56 +1,61 @@
-// TalaStat 2 — hand-in program (Node 22, standard library only).
+// TalaStat 2 — hand-in program, rewritten by the reviser (Node 22, stdlib only).
 //
-// What it does: gathers this folder's app/ (the static site) and screenshots/
-// (four real renders of it) into the output directory and writes
-// output/dossier.json, the summary the judge reads: the screenshots, the
-// first load's files and bytes, and the source outline. The dossier is built
-// by the vendored make.fun library, untouched, so the scorer's own copy
-// writes the exact same bytes.
+// Job: stage the finished site into the output directory and write the
+// dossier the judge reads. The site itself lives in app/ (static files,
+// eight pages, three calculators); the proof it renders lives in
+// screenshots/ (four real headless-Chromium renders). The dossier is
+// produced by the vendored make.fun library, which is used as-is — the
+// scorer runs the same library, so the dossier bytes come out identical.
 //
-// Run it locally with MAKEFUN_OUTPUT_DIR standing in for /output:
+// Local check (MAKEFUN_OUTPUT_DIR stands in for /output):
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// Run it twice: both runs must write byte-identical output.
+// Run it twice: the two runs must produce byte-identical output.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
 
-const repoRoot = fileURLToPath(new URL(".", import.meta.url));
+// Folder this file lives in, and where the entry goes.
+const here = fileURLToPath(new URL(".", import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Copy one tree into another, file by file, creating folders as needed.
-function mirrorTree(fromDir, toDir) {
-  mkdirSync(toDir, { recursive: true });
-  for (const name of readdirSync(fromDir)) {
-    const from = join(fromDir, name);
-    const to = join(toDir, name);
-    if (statSync(from).isDirectory()) {
-      mirrorTree(from, to);
-    } else {
-      mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, readFileSync(from));
-    }
-  }
-}
-
-mkdirSync(outDir, { recursive: true });
-mirrorTree(join(repoRoot, "app"), join(outDir, "app"));
-
-const shotsDir = join(repoRoot, "screenshots");
-if (existsSync(shotsDir)) {
-  mirrorTree(shotsDir, join(outDir, "screenshots"));
-}
-
-// The scorer's own caps (from the kit's reference gate): only text_max_bytes
-// shapes the bytes; the rest refuse an entry the scorer would refuse — more
-// than 4 screenshots or one over 256 KiB; more than 993 entries or 16 MiB
-// under app/.
-const dossierText = buildDossier(outDir, {
+// Scorer caps taken from the kit's reference gate. Only text_max_bytes
+// changes the dossier bytes; the other limits reject an entry the scorer
+// would reject anyway — more than 4 screenshots, one over 256 KiB, more
+// than 993 files or 16 MiB under app/.
+const GATE = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   app_max_files: 993,
   app_max_bytes: 16777216,
-});
-writeFileSync(join(outDir, "dossier.json"), dossierText);
-console.log("wrote " + join(outDir, "dossier.json"));
+};
+
+// Copy a single file or directory entry into place, creating parents first.
+function copyEntry(source, dest) {
+  if (statSync(source).isDirectory()) {
+    mkdirSync(dest, { recursive: true });
+    for (const child of readdirSync(source)) {
+      copyEntry(join(source, child), join(dest, child));
+    }
+    return;
+  }
+  mkdirSync(join(dest, ".."), { recursive: true });
+  writeFileSync(dest, readFileSync(source));
+}
+
+// Stage the site, then the screenshots when the folder is present.
+// copyEntry creates every parent directory on the way, so no separate
+// mkdir for the output directory is needed.
+copyEntry(join(here, "app"), join(outDir, "app"));
+
+const shots = join(here, "screenshots");
+if (existsSync(shots)) {
+  copyEntry(shots, join(outDir, "screenshots"));
+}
+
+// Build the dossier straight into dossier.json (plain write, no temp file).
+const dossier = buildDossier(outDir, GATE);
+const dossierPath = join(outDir, "dossier.json");
+writeFileSync(dossierPath, dossier);
+console.log("wrote " + dossierPath);
